@@ -448,8 +448,22 @@ body.dark {
 .shelf small {color:var(--content-secondary);margin-left:4px;font-size:12px}
 .year summary {cursor:pointer;font-weight:550;padding:6px 0;color:var(--blue)}
 .year summary small {float:right}
-.year a {display:flex;gap:10px;line-height:1.6;margin:10px 0}
-.year time {font-size:13px;color:var(--content-secondary);line-height:1.9}
+.year a {
+  display:grid;
+  grid-template-columns:2.65em minmax(0,1fr);
+  column-gap:9px;
+  align-items:baseline;
+  margin:10px 0;
+  line-height:1.6;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+.year time {
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+  font-size:13px;
+  color:var(--content-secondary);
+}
 .reading {display:block;margin-bottom:14px;font-size:14px;line-height:1.65}
 .shelf p {color:var(--content-secondary);font-size:15px}
 html body .main:not(:has(.journal,article>.toc)),.main:has(article>.toc)>div> :not(article) {max-width:760px;margin-inline:auto}
