@@ -1,0 +1,45 @@
+{{ define "main" }}
+{{ $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse }}
+{{ $pager := .Paginate $posts 8 }}
+<div class="journal">
+  <section aria-label="最新文章">
+  {{ range $pager.Pages }}
+    <article class="story">
+      <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+      <div class="byline">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+        {{ with .GetTerms "tags" }}<span>/</span>{{ range . }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}{{ end }}
+        <span>/</span>约 {{ .ReadingTime }} 分钟{{ if .Draft }} · 草稿{{ end }}
+      </div>
+      {{ $fragments := slice }}
+      {{ range findRE "(?s)<p>.*?</p>" .Content 25 }}
+        {{ $line := . | plainify | htmlUnescape | strings.TrimSpace }}
+        {{ if and (ge (strings.RuneCount $line) 16) (not (hasPrefix $line "标签")) (lt (len $fragments) 2) }}
+          {{ $fragments = $fragments | append $line }}
+        {{ end }}
+      {{ end }}
+      {{ if $fragments }}{{ range $fragments }}<p>{{ . | truncate 115 }}</p>{{ end }}
+      {{ else }}<p>{{ .Summary | plainify | truncate 155 }}</p>{{ end }}
+      <a class="continue" href="{{ .RelPermalink }}" aria-label="阅读全文：{{ .Title }}">阅读全文 <span aria-hidden="true">→</span></a>
+    </article>
+  {{ end }}
+  {{ partial "pagination-controls.html" $pager }}
+  </section>
+  <aside class="shelf">
+    <h2>文章标签</h2>
+    <div class="subjects">{{ range site.Taxonomies.tags.ByCount }}<a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }} <small>{{ .Count }}</small></a>{{ end }}</div>
+    <h2>文章归档</h2>
+    {{ range $posts.GroupByDate "2006" }}
+    <details class="year" {{ if eq .Key ((index $posts 0).Date.Format "2006") }}open{{ end }}>
+      <summary>{{ .Key }} 年 <small>{{ len .Pages }} 篇</small></summary>
+      {{ range .Pages }}<a href="{{ .RelPermalink }}"><time>{{ .Date.Format "01.02" }}</time>{{ .Title }}</a>{{ end }}
+    </details>{{ end }}
+    {{ with where site.RegularPages "Section" "garden" }}
+    <h2>阅读花园</h2>
+    {{ range first 3 .ByDate.Reverse }}<a class="reading" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+    {{ end }}
+    <h2>关于这里</h2>
+    <p>{{ site.Params.homeIntroContent | markdownify }}</p>
+  </aside>
+</div>
+{{ end }}

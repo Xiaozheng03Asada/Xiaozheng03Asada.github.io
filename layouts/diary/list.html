@@ -1,45 +1,59 @@
 {{ define "main" }}
-
-<div class="diary-container">
-
-  {{ partial "breadcrumbs.html" . }}
-
-  <h1 class="diary-title">{{ .Title }}</h1>
-
-  {{ with .Content }}
-  <div class="diary-intro">
-    {{ . }}
-  </div>
-  {{ end }}
-
-  {{ $entries := .Pages.ByDate.Reverse }}
-
-  {{ if not (gt (len $entries) 0) }}
-  <p class="diary-empty">还没有日记，等下一次落笔吧。</p>
-  {{ end }}
-
-  {{ range $index, $entry := $entries }}
-  {{ $slug := $entry.File.TranslationBaseName | urlize }}
-  <article class="diary-entry" id="{{ $entry.Date | time.Format "2006-01-02" }}">
-    <header class="diary-entry-header">
-      {{ with $entry.Title }}
-      <h2 class="diary-entry-title">{{ . }}</h2>
-      {{ end }}
-      {{ with $entry.Date }}
-      {{ $machine := . | time.Format "2006-01-02T15:04:05-07:00" }}
-      {{ $human := . | time.Format "2006-01-02" }}
-      <p class="diary-entry-date">
-        <time datetime="{{ $machine }}">{{ $human }}</time>
-      </p>
-      {{ end }}
-    </header>
-
-    <div class="diary-entry-content">
-      {{ $entry.Content }}
+{{ $entries := .RegularPagesRecursive.ByDate.Reverse }}
+{{ $months := $entries.GroupByDate "2006-01" }}
+<div class="journal diary">
+  <header class="diary-head">
+    <h1>{{ .Title }} <small>{{ len $entries }} 篇</small></h1>
+    <p>{{ .Description }}</p>
+  </header>
+  {{ if $entries }}
+  <details class="diary-rail" open>
+    <summary>日历与归档</summary>
+    <div class="diary-calendar" hidden>
+      <div class="cal-top">
+        <button type="button" aria-label="上一个有日记的月份">‹</button>
+        <strong aria-live="polite"></strong>
+        <button type="button" aria-label="下一个有日记的月份">›</button>
+      </div>
+      <div class="cal-week" aria-hidden="true">{{ range slice "一" "二" "三" "四" "五" "六" "日" }}<span>{{ . }}</span>{{ end }}</div>
+      <div class="cal-days"></div>
     </div>
-  </article>
+    <nav class="diary-months" aria-label="按月查看日记">
+      {{ range $months }}
+      <a href="#m-{{ .Key }}">{{ (index .Pages 0).Date.Format "2006 年 1 月" }}<small>{{ len .Pages }} 篇</small></a>
+      {{ end }}
+    </nav>
+  </details>
+  <div class="diary-stream">
+    {{ range $months }}
+    <section id="m-{{ .Key }}" data-month="{{ .Key }}">
+      <h2>{{ (index .Pages 0).Date.Format "2006 年 1 月" }}</h2>
+      {{ $seen := newScratch }}
+      {{ range .Pages }}
+      {{ $day := .Date.Format "2006-01-02" }}
+      {{ $seen.Add $day 1 }}
+      {{ $n := $seen.Get $day }}
+      <article class="diary-entry" id="{{ $day }}{{ if gt $n 1 }}-{{ $n }}{{ end }}">
+        <a class="diary-date" href="{{ .RelPermalink }}" aria-label="查看 {{ $day }} 的日记">
+          <time datetime="{{ $day }}">{{ .Date.Format "02" }}<small>{{ index (slice "周日" "周一" "周二" "周三" "周四" "周五" "周六") (int .Date.Weekday) }}</small></time>
+        </a>
+        <div class="diary-body">
+          <div class="diary-line">
+            {{ if and .Title (ne .Title $day) }}<h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>{{ end }}
+            {{ if .Draft }}<small>草稿</small>{{ end }}
+            <a href="{{ .RelPermalink }}" class="diary-link" aria-label="单独阅读 {{ $day }} 的日记">↗</a>
+          </div>
+          <div class="diary-entry-content">{{ .Content }}</div>
+        </div>
+      </article>
+      {{ end }}
+    </section>
+    {{ end }}
+    <a class="continue" href="#top">返回顶部 ↑</a>
+  </div>
+  <script src="{{ "js/diary.js" | relURL }}"></script>
+  {{ else }}
+  <p>还没有日记，等下一次落笔吧。</p>
   {{ end }}
-
 </div>
-
 {{ end }}
