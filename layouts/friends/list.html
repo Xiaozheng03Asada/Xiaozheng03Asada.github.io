@@ -1,20 +1,13 @@
 {{ define "main" }}
 
-<div class="friends-board">
-
-  {{ partial "breadcrumbs.html" . }}
-
-  <header class="friends-header">
-    <h1 class="friends-title">{{ .Title }}</h1>
-    {{ with .Content }}
-    <div class="friends-description">
-      {{ . }}
-    </div>
-    {{ end }}
+{{ $friends := site.Data.friends }}
+<div class="journal catalogue friends-board">
+  <header class="catalogue-head">
+    <h1>{{ .Title }}</h1>
+    <small>{{ len $friends }} 个站点</small>
   </header>
-
-  {{ $friends := site.Data.friends }}
-
+  <div class="catalogue-list">
+    {{ with .Content }}<div class="friends-description">{{ . }}</div>{{ end }}
   {{ if $friends }}
   <section class="friends-grid">
     {{ range sort $friends "name" }}
@@ -62,19 +55,18 @@
     {{ $initial := "" }}
     {{ with .name }}
     {{ if gt (len .) 0 }}
-    {{ $initial = slicestr . 0 1 }}
+    {{ $initial = substr . 0 1 }}
     {{ end }}
     {{ end }}
     <a class="friend-card" href="{{ .url }}" target="_blank" rel="noopener">
       <div class="friend-avatar">
+        <span aria-hidden="true">{{ $initial }}</span>
         {{ if $hasAvatar }}
-        <img src="{{ $avatarURL }}" alt="{{ .name }}">
-        {{ else }}
-        <span class="friend-avatar-placeholder">{{ $initial }}</span>
+        <img src="{{ $avatarURL }}" width="54" height="54" alt="" onerror="this.remove()">
         {{ end }}
       </div>
       <div class="friend-body">
-        <h2 class="friend-name">{{ .name }}</h2>
+        <h2 class="friend-name">{{ .name }}<span class="friend-host">{{ (urls.Parse .url).Hostname }}</span></h2>
         {{ with .desc }}
         <p class="friend-desc">{{ . }}</p>
         {{ end }}
@@ -86,7 +78,7 @@
         </ul>
         {{ end }}
       </div>
-      <span class="friend-arrow" aria-hidden="true">&rarr;</span>
+      <span class="friend-arrow" aria-hidden="true">↗</span>
     </a>
     {{ end }}
   </section>
@@ -94,9 +86,11 @@
   <p class="friends-empty">暂时还没有好友链接，欢迎来敲门。</p>
   {{ end }}
 
+  </div>
+
   {{ with .Params.exchange }}
-  <section class="friends-exchange">
-    <h2 class="friends-exchange-heading">{{ .heading | default "想要交换友链？" }}</h2>
+  <aside class="shelf friends-exchange">
+    <h2 class="friends-exchange-heading">{{ .heading | default "交换友链" }}</h2>
     {{ with .intro }}
     <p class="friends-exchange-lead">{{ . }}</p>
     {{ end }}
@@ -125,7 +119,7 @@
       {{ end }}
     </ul>
     {{ end }}
-  </section>
+  </aside>
   {{ end }}
 
 </div>

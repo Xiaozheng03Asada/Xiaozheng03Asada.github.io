@@ -16,15 +16,7 @@
         {{ end }}
         <h1 class="single-title">{{ .Title | default (.Date.Format "2006-01-02") }}</h1>
         {{ if eq .Section "posts" }}
-        <div class="byline post-meta">
-          {{ with .Date }}<time datetime="{{ .Format "2006-01-02" }}">{{ .Format "2006-01-02" }}</time>{{ end }}
-          {{ if .Param "readTime" }}<span>·</span><div>{{ .ReadingTime }} 分钟</div>{{ end }}
-          {{ with .Param "author" }}<span>·</span><div>{{ . }}</div>{{ end }}
-          {{ if .Param "showTags" }}
-            {{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}
-          {{ end }}
-          {{ if .Draft }}<div>草稿</div>{{ end }}
-        </div>
+        {{ partial "post-byline.html" . }}
         {{ else }}
         {{- with .Param "summary" }}
         <p class="single-summary">{{ . | markdownify }}</p>

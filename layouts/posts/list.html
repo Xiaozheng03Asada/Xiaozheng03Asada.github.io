@@ -1,0 +1,37 @@
+{{ define "main" }}
+{{ $posts := .RegularPagesRecursive.ByDate.Reverse }}
+{{ $pager := .Paginate $posts (site.Params.paginationSize | default 100) }}
+{{ $years := $pager.Pages.GroupByDate "2006" }}
+<div class="journal catalogue timeline">
+  <header class="catalogue-head">
+    <h1>{{ .Title }}</h1>
+    <small>{{ len $posts }} 篇文章</small>
+  </header>
+  <aside class="shelf catalogue-rail">
+    <h2>按年份浏览</h2>
+    <nav aria-label="按年份浏览">
+      {{ range $years }}
+      <a href="#year-{{ .Key }}">{{ .Key }} 年 <small>{{ len .Pages }} 篇</small></a>
+      {{ end }}
+    </nav>
+  </aside>
+  <div class="catalogue-list">
+    {{ .Content }}
+    {{ range $years }}
+    <section class="timeline-year" id="year-{{ .Key }}">
+      <h2>{{ .Key }} 年</h2>
+      {{ range .Pages }}
+      <article class="timeline-entry">
+        <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+        {{ partial "post-byline.html" . }}
+        {{ if site.Params.listSummaries }}
+          {{ with .Summary }}<p>{{ . | plainify | htmlUnescape | truncate 110 }}</p>{{ end }}
+        {{ end }}
+      </article>
+      {{ end }}
+    </section>
+    {{ else }}<p>还没有文章。</p>{{ end }}
+    {{ partial "pagination-controls.html" $pager }}
+  </div>
+</div>
+{{ end }}
