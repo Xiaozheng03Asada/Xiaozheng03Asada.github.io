@@ -13,6 +13,7 @@
 {{ end }}
 
 <body class="{{ $theme }}">
+  {{ partial "season.html" . }}
 
   <div class="content">
     <header>
@@ -31,7 +32,6 @@
   {{ end }}
 </body>
 
-<script src="{{ "js/theme-switch.js" | relURL }}"></script>
 <script defer src="{{ "js/copy-code.js" | relURL }}"></script>
 
 </html>

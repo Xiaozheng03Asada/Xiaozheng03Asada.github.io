@@ -1,0 +1,41 @@
+{{/* 标签总览和单个标签共用同一个文章列表与导航。 */}}
+{{ $index := site.GetPage "/tags" }}
+{{ $terms := site.Taxonomies.tags.ByCount }}
+{{ $all := where site.RegularPages "Section" "posts" }}
+{{ range $terms }}
+  {{ $all = $all | union .Page.RegularPages }}
+{{ end }}
+{{ $overview := eq .Kind "taxonomy" }}
+{{ $pages := $all }}
+{{ if not $overview }}{{ $pages = .RegularPages }}{{ end }}
+{{ $pager := .Paginate $pages.ByDate.Reverse (site.Params.paginationSize | default 100) }}
+<div class="journal catalogue">
+  <header class="catalogue-head">
+    <h1>{{ if $overview }}{{ .Title }}{{ else }}<a href="{{ $index.RelPermalink }}">{{ $index.Title }}</a><span aria-hidden="true"> / </span>{{ .LinkTitle }}{{ end }}</h1>
+    <small>{{ len $pages }} 篇文章</small>
+  </header>
+  <aside class="shelf catalogue-rail">
+    <h2>文章标签</h2>
+    <nav aria-label="按标签筛选文章">
+      <a href="{{ $index.RelPermalink }}" {{ if $overview }}aria-current="page"{{ end }}>全部文章 <small>{{ len $all }}</small></a>
+      {{ range $terms }}
+        <a href="{{ .Page.RelPermalink }}" {{ if eq .Page.RelPermalink $.RelPermalink }}aria-current="page"{{ end }}>{{ .Page.LinkTitle }} <small>{{ .Count }}</small></a>
+      {{ end }}
+    </nav>
+  </aside>
+  <section class="catalogue-list" aria-label="文章列表">
+    {{ .Content }}
+    {{ range $pager.Pages }}
+    <article class="story">
+      <h2><a href="{{ .RelPermalink }}">{{ .Title | default (.Date.Format "2006-01-02") }}</a></h2>
+      {{ partial "post-byline.html" . }}
+      {{ if site.Params.listSummaries }}
+        {{ with .Summary }}<p>{{ . | plainify | htmlUnescape | truncate 110 }}</p>{{ end }}
+      {{ end }}
+    </article>
+    {{ else }}
+      <p>这个分类还没有文章。</p>
+    {{ end }}
+    {{ partial "pagination-controls.html" $pager }}
+  </section>
+</div>

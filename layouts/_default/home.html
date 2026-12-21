@@ -6,11 +6,7 @@
   {{ range $pager.Pages }}
     <article class="story">
       <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-      <div class="byline">
-        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
-        {{ with .GetTerms "tags" }}<span>/</span>{{ range . }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}{{ end }}
-        <span>/</span>约 {{ .ReadingTime }} 分钟{{ if .Draft }} · 草稿{{ end }}
-      </div>
+      {{ partial "post-byline.html" . }}
       {{ $fragments := slice }}
       {{ range findRE "(?s)<p>.*?</p>" .Content 25 }}
         {{ $line := . | plainify | htmlUnescape | strings.TrimSpace }}

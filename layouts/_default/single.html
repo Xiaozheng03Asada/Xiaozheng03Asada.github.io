@@ -6,7 +6,7 @@
 {{ partial "breadcrumbs.html" . }}
 {{ end }}
 
-<div {{ if .Param "autonumber" }} class="autonumber" {{ end }}>
+<div class="{{ if eq .Section "posts" }}post-page{{ end }}{{ if .Param "autonumber" }} autonumber{{ end }}">
   <article>
     <header class="single-intro-container">
         {{- /* Title and Summary */}}
@@ -15,6 +15,17 @@
         <a class="continue" href="{{ .CurrentSection.RelPermalink }}#{{ .Date.Format "2006-01-02" }}">← 返回日记时间线</a>
         {{ end }}
         <h1 class="single-title">{{ .Title | default (.Date.Format "2006-01-02") }}</h1>
+        {{ if eq .Section "posts" }}
+        <div class="byline post-meta">
+          {{ with .Date }}<time datetime="{{ .Format "2006-01-02" }}">{{ .Format "2006-01-02" }}</time>{{ end }}
+          {{ if .Param "readTime" }}<span>·</span><div>{{ .ReadingTime }} 分钟</div>{{ end }}
+          {{ with .Param "author" }}<span>·</span><div>{{ . }}</div>{{ end }}
+          {{ if .Param "showTags" }}
+            {{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}
+          {{ end }}
+          {{ if .Draft }}<div>草稿</div>{{ end }}
+        </div>
+        {{ else }}
         {{- with .Param "summary" }}
         <p class="single-summary">{{ . | markdownify }}</p>
         {{- end }}
@@ -45,9 +56,10 @@
         </div>
         {{- end}}
         
+        {{ end }}
     </header>
-    
-    {{- if .Param "showTags" }}
+
+    {{- if and (ne .Section "posts") (.Param "showTags") }}
       {{- $taxonomy := "tags" }}
       {{- with .Param $taxonomy }}    
         <div class="single-tags">
@@ -65,10 +77,11 @@
     {{- /* Table of Contents */}}
     
     {{- if .Param "toc" }}
-      <aside class="toc">
-        <p><strong>文章目录</strong></p>
-        {{ .TableOfContents }}
+      <aside class="toc article-toc" aria-label="文章目录">
+        <p class="toc-bar"><strong>文章目录</strong><button type="button" class="toc-toggle" hidden>全部展开</button></p>
+        {{ .Fragments.ToHTML 2 6 false }}
       </aside>
+      <script defer src="{{ "js/article-toc.js" | relURL }}"></script>
     {{- end }}
     
     {{- /* Page content */}}

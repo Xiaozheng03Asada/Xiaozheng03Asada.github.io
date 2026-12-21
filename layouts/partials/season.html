@@ -1,0 +1,25 @@
+<script>
+(() => {
+  const body = document.body;
+  const scheme = matchMedia('(prefers-color-scheme: dark)');
+  const auto = body.classList.contains('auto');
+  let timer;
+  function update() {
+    const now = new Date();
+    const month = now.getMonth();
+    body.dataset.season = ['winter', 'spring', 'summer', 'autumn'][Math.floor(((month + 1) % 12) / 3)];
+    if (auto) {
+      body.classList.remove('auto');
+      body.classList.toggle('light', !scheme.matches);
+      body.classList.toggle('dark', scheme.matches);
+    }
+    const midnight = new Date(now.getFullYear(), month, now.getDate() + 1);
+    clearTimeout(timer);
+    timer = setTimeout(update, midnight.getTime() - now.getTime() + 100);
+  }
+  update();
+  scheme.addEventListener('change', update);
+  window.addEventListener('pageshow', update);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });
+})();
+</script>
